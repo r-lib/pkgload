@@ -110,19 +110,20 @@ setup_ns_exports <- function(path = ".") {
     exports <- c(ls(nsenv, pattern = p, all.names = TRUE), exports)
   }
 
-  # Don't try to export objects that are missing from the namespace and imports
-  ns_and_imports <- c(
+  # Explicit exports can also refer to objects inherited from the base namespace.
+  available <- c(
     env_names(nsenv),
-    env_names(imports_env(package))
+    env_names(imports_env(package)),
+    env_names(asNamespace("base"))
   )
-  extra_exports <- setdiff(exports, ns_and_imports)
+  extra_exports <- setdiff(exports, available)
 
   if (length(extra_exports) > 0) {
     cli::cli_warn(c(
       "Objects listed as exports, but not present in namespace: ",
       set_names(extra_exports, "*")
     ))
-    exports <- intersect(ns_and_imports, exports)
+    exports <- intersect(available, exports)
   }
 
   # Add any S4 methods or classes, this needs to be done after checking for
