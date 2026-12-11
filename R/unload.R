@@ -145,7 +145,7 @@ s3_unregister <- function(package) {
   for (i in seq_len(nrow(methods))) {
     method <- methods[i, , drop = FALSE]
 
-    generic <- env_get(ns, method[[1]], inherit = TRUE, default = NULL)
+    generic <- get0(method[[1]], envir = ns, mode = "function", inherits = TRUE)
     if (is_null(generic)) {
       next
     }
