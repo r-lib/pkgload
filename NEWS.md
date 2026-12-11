@@ -1,5 +1,7 @@
 # pkgload (development version)
 
+* `load_all()` now shows the underlying errors for installed dependencies it cannot load (#284).
+
 * `load_code()` can be called directly again (#335).
 
 # pkgload 1.5.3
