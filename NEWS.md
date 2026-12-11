@@ -1,5 +1,7 @@
 # pkgload (development version)
 
+* `load_all()` now gives package functions precedence over the global shims for `help()`, `?`, and `system.file()` on both first load and reload (#265).
+
 * `load_code()` can be called directly again (#335).
 
 # pkgload 1.5.3
