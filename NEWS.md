@@ -1,5 +1,6 @@
 # pkgload (development version)
 
+* `load_all()` gains a `load_data` argument to skip loading package datasets (#295).
 * `load_code()` can be called directly again (#335).
 
 # pkgload 1.5.3

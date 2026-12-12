@@ -17,7 +17,8 @@ load_all(
   quiet = NULL,
   recompile = FALSE,
   warn_conflicts = TRUE,
-  debug = TRUE
+  debug = TRUE,
+  load_data = TRUE
 )
 
 is_loading(pkg = NULL)
@@ -68,6 +69,10 @@ the expected effect.}
 \item{debug}{If \code{TRUE} (the default), then the build
 runs without optimisation (\code{-O0}) and with debug symbols (\code{-g}). See
 \code{\link[pkgbuild:compile_dll]{pkgbuild::compile_dll()}} for details.}
+
+\item{load_data}{Whether to load datasets from \verb{data/} and \code{R/sysdata.rda}.
+Set to \code{FALSE} when those datasets are unnecessary for your development
+session. Package code and hooks that depend on these datasets may fail.}
 
 \item{pkg}{If supplied, \code{is_loading()} only returns \code{TRUE} if the
 package being loaded is \code{pkg}.}
