@@ -185,17 +185,18 @@ test_that("shim_library.dynam loads compiled dll/so from inst/src/", {
   pkg_dir <- file.path(temp_dir, "testLibDynam")
   expect_true(file.exists(pkg_dir))
 
-  # Install testDllLoad package
+  # test-dll.R builds and cleans the same fixture in parallel.
+  dll_pkg <- file.path(temp_dir, "testDllLoad")
+  file.copy(test_path("testDllLoad"), temp_dir, recursive = TRUE)
   install.packages(
-    test_path("testDllLoad"),
+    dll_pkg,
     repos = NULL,
     type = "source",
-    INSTALL_opts = "--no-multiarch",
+    INSTALL_opts = c("--no-multiarch", "--preclean"),
     quiet = TRUE
   )
   expect_true(rlang::is_installed("testDllLoad"))
 
-  pkgbuild::clean_dll("testDllLoad")
   unload("testDllLoad")
 
   # Copy  libs/ from installed testDllLoad packageinto  testDynLib/inst/libs/
