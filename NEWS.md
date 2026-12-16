@@ -1,5 +1,7 @@
 # pkgload (development version)
 
+* `load_all()` now supports native routine registration in `NAMESPACE` as introduced in R 4.7.0 (#348, @MichaelChirico).
+
 * `load_code()` can be called directly again (#335).
 
 # pkgload 1.5.3

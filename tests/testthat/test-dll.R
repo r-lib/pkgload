@@ -110,6 +110,38 @@ test_that("Specific functions from DLLs listed in NAMESPACE can be called", {
 })
 
 
+test_that("Native routine specifications in NAMESPACE are registered", {
+  skip_if_not(
+    "registerNativeSpecs" %in% all.names(body(base::loadNamespace)),
+    "Requires R with NAMESPACE native routine specifications"
+  )
+
+  tmp_dir <- withr::local_tempdir()
+  pkg_dir <- file.path(tmp_dir, "testDllLoad")
+  fs::dir_copy(test_path("testDllLoad"), pkg_dir)
+  pkgbuild::clean_dll(pkg_dir)
+  writeLines(
+    c(
+      "useDynLib(testDllLoad, .Call(null_test2, 0))",
+      "export(nulltest2)"
+    ),
+    file.path(pkg_dir, "NAMESPACE")
+  )
+
+  load_all(pkg_dir, quiet = TRUE)
+  defer(unload("testDllLoad"))
+
+  expect_null(nulltest2())
+  nt2 <- ns_env("testDllLoad")$null_test2
+  expect_s3_class(nt2, "CallRoutine")
+  expect_equal(nt2$numParameters, 0L)
+
+  # Reloading re-registers native routine specifications cleanly
+  load_all(pkg_dir, quiet = TRUE)
+  expect_null(nulltest2())
+})
+
+
 test_that("load_all() can compile and load DLLs linked to Rcpp", {
   pkgbuild::clean_dll("testDllRcpp")
 
