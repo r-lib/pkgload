@@ -20,3 +20,4 @@
 ^[.]?air[.]toml$
 ^\.vscode$
 ^AGENTS\.md$
+^\.delta$
