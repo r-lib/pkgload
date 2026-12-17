@@ -1,8 +1,8 @@
 pandoc: 3.8.3
-pkgdown: 2.2.0
+pkgdown: 2.2.1
 pkgdown_sha: ~
 articles: {}
-last_built: 2026-07-06T20:57Z
+last_built: 2026-12-17T21:45Z
 urls:
   reference: https://pkgload.r-lib.org/reference
   article: https://pkgload.r-lib.org/articles
