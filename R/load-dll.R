@@ -150,6 +150,19 @@ onload_assign("assignNativeRoutines", {
   f
 })
 
+# This is taken directly from base::loadNamespace() (added in R 4.7.0, r91074)
+onload_assign(
+  "registerNativeSpecs",
+  if ("registerNativeSpecs" %in% all.names(body(assignNativeRoutines))) {
+    eval(extract_lang(
+      body(loadNamespace),
+      comp_lang,
+      y = quote(registerNativeSpecs <- NULL),
+      idx = 1:2
+    )[[3]])
+  }
+)
+
 try_load_dll <- function(path = ".") {
   try_fetch(
     load_dll(path = path),
