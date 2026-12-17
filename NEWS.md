@@ -2,6 +2,8 @@
 
 * `load_code()` can be called directly again (#335).
 
+* `run_example()` can skip the entire body of an `@examplesIf` example when source references are kept (#329).
+
 # pkgload 1.5.3
 
 * When reloading a package, `load_all()` now runs the unload hooks of the

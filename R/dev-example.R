@@ -78,8 +78,54 @@ run_example <- function(
   }
 
   if (file.exists(tmp)) {
-    source(tmp, echo = !quiet, local = env, max.deparse.length = Inf)
+    exprs <- fix_example_srcrefs(tmp)
+    if (is.null(exprs)) {
+      source(tmp, echo = !quiet, local = env, max.deparse.length = Inf)
+    } else {
+      source(
+        exprs = exprs,
+        echo = !quiet,
+        local = env,
+        max.deparse.length = Inf,
+        spaced = TRUE
+      )
+    }
   }
 
   invisible(env)
+}
+
+fix_example_srcrefs <- function(path) {
+  if (!isTRUE(getOption("keep.source"))) {
+    return(NULL)
+  }
+
+  con <- file(path, encoding = getOption("encoding"))
+  on.exit(close(con))
+  lines <- readLines(con, warn = FALSE)
+  if (!any(grepl("}) # examplesIf", lines, fixed = TRUE))) {
+    return(NULL)
+  }
+
+  srcfile <- srcfilecopy(path, lines, file.mtime(path), isFile = TRUE)
+  exprs <- parse(text = lines, srcfile = srcfile)
+  fixed <- FALSE
+  for (i in seq_along(exprs)) {
+    expr <- exprs[[i]]
+    if (
+      !is_call(expr, "if", n = 2L) ||
+        !is_call(expr[[3L]], "withAutoprint", n = 1L)
+    ) {
+      next
+    }
+    body <- expr[[3L]][[2L]]
+    if (is_call(body, "{", n = 0L)) {
+      # withAutoprint() assumes there is a source ref for the first expression.
+      # Keep the outer source refs for echoing the original example.
+      attr(body, "srcref") <- NULL
+      exprs[[i]][[3L]][[2L]] <- body
+      fixed <- TRUE
+    }
+  }
+  if (fixed) exprs
 }
