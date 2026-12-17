@@ -62,6 +62,33 @@ deps_check_installed <- function(path, deps, call = caller_env()) {
   pkg <- deps$package
   ver <- deps$version
 
+  # Load installed dependencies directly to retain namespace load errors.
+  failures <- list()
+  for (dep in pkg) {
+    if (isNamespaceLoaded(dep) || !length(find.package(dep, quiet = TRUE))) {
+      next
+    }
+
+    result <- tryCatch(loadNamespace(dep), error = identity)
+    if (inherits(result, "error")) {
+      failures[[dep]] <- result
+    }
+  }
+
+  failed <- names(failures)
+  if (length(failures) == 1L) {
+    cli::cli_abort(
+      "Can't load dependency {.pkg {failed}}.",
+      parent = failures[[1]],
+      call = call
+    )
+  }
+  if (length(failures) > 1L) {
+    messages <- vapply(failures, conditionMessage, character(1))
+    bullets <- set_names(paste0(failed, ": ", messages), "x")
+    abort(c("Can't load installed dependencies.", bullets), call = call)
+  }
+
   # Recreate `pkg (>= ver)` strings
   has_version <- ver != "*"
   pkg[has_version] <- sprintf(
