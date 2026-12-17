@@ -82,6 +82,28 @@ test_that("show_help and shim_question files for devtools-loaded packages", {
   suppressMessages(print(h1, type = 'text'))
 })
 
+test_that("shim_help honors explicit help formats for development topics", {
+  load_all(test_path("testHelp"))
+  defer(unload(test_path("testHelp")))
+
+  local_options(help_type = "text")
+  expect_identical(shim_help("foofoo")$type, "text")
+  expect_identical(
+    shim_help("foofoo", help_type = "html", verbose = stop("unused"))$type,
+    "html"
+  )
+
+  local_options(help_type = "html")
+  expect_identical(
+    shim_help("foofoo", "testHelp", help_type = "text")$type,
+    "text"
+  )
+  expect_identical(
+    attr(shim_help("lm", "stats", help_type = "text"), "type"),
+    attr(utils::help("lm", "stats", help_type = "text"), "type")
+  )
+})
+
 test_that("shim_help and shim_questions works if topic moves", {
   load_all(test_path('testHelp'))
   defer(unload(test_path('testHelp')))

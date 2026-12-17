@@ -1,5 +1,6 @@
 # pkgload (development version)
 
+* `help()` respects explicit HTML and text formats for development topics (#298).
 * `load_code()` can be called directly again (#335).
 
 # pkgload 1.5.3

@@ -284,7 +284,11 @@ shim_help <- function(topic, package = NULL, ...) {
       !is_null(dev_topic_find(topic_str)))
 
   if (use_dev) {
-    dev_help(topic_str, package_str)
+    # Match the help format without forcing unrelated help arguments.
+    get_help_type <- function(..., help_type = getOption("help_type")) {
+      help_type
+    }
+    dev_help(topic_str, package_str, type = get_help_type(...))
   } else {
     inject(utils::help(
       !!maybe_missing(topic_name),
