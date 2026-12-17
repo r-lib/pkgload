@@ -115,6 +115,9 @@
 #' @param debug If `TRUE` (the default), then the build
 #'   runs without optimisation (`-O0`) and with debug symbols (`-g`). See
 #'   [pkgbuild::compile_dll()] for details.
+#' @param load_data Whether to load datasets from `data/` and `R/sysdata.rda`.
+#'   Set to `FALSE` when those datasets are unnecessary for your development
+#'   session. Package code and hooks that depend on these datasets may fail.
 #' @keywords programming
 #' @examples
 #' \dontrun{
@@ -141,8 +144,11 @@ load_all <- function(
   quiet = NULL,
   recompile = FALSE,
   warn_conflicts = TRUE,
-  debug = TRUE
+  debug = TRUE,
+  load_data = TRUE
 ) {
+  check_bool(load_data)
+
   if (!isTRUE(reset)) {
     lifecycle::deprecate_warn(
       when = "1.3.5",
@@ -225,7 +231,7 @@ load_all <- function(
   # Add shim objects to imports environment
   insert_imports_shims(package)
 
-  out$data <- load_data(path)
+  out$data <- if (load_data) load_data(path) else character()
 
   out$code <- load_code(path, quiet = quiet)
   register_s3(path)

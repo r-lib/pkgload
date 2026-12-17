@@ -34,6 +34,23 @@ test_that("`quiet` argument works (#213)", {
   expect_no_message(load_all(test_path("testLoadHelpers"), quiet = TRUE))
 })
 
+test_that("load_all() can skip package data", {
+  path <- test_path("testLoadHelpers")
+  defer(unload(path))
+
+  loaded <- load_all(path, load_data = FALSE, helpers = FALSE)
+  expect_identical(loaded$data, character())
+  expect_identical(baz, 1)
+  expect_false(exists("mtcars2"))
+
+  loaded <- load_all(path, helpers = FALSE)
+  expect_identical(loaded$data, "mtcars2")
+  expect_identical(mtcars2$name, rownames(datasets::mtcars))
+
+  load_all(path, load_data = FALSE, helpers = FALSE)
+  expect_false(exists("mtcars2"))
+})
+
 test_that("warn_if_conflicts warns for conflicts and both objects are functions", {
   e1 <- new.env(parent = emptyenv())
   e2 <- new.env(parent = emptyenv())
