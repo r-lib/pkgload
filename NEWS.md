@@ -2,6 +2,8 @@
 
 * `load_code()` can be called directly again (#335).
 
+* `unregister()` can now remove S3 methods when a non-function binding shadows the generic (#273).
+
 # pkgload 1.5.3
 
 * When reloading a package, `load_all()` now runs the unload hooks of the
