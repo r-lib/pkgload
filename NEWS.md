@@ -1,5 +1,6 @@
 # pkgload (development version)
 
+* `load_all()` preserves explicit exports inherited from the base namespace (#339).
 * `load_code()` can be called directly again (#335).
 
 # pkgload 1.5.3
