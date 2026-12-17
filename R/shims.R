@@ -8,9 +8,8 @@ insert_imports_shims <- function(package) {
   imp_env$library.dynam <- shim_library.dynam
 }
 
-# Create a new environment as the parent of global, with devtools versions of
-# help, ?, and system.file.
-insert_global_shims <- function(force = FALSE) {
+# Attach an environment with devtools versions of help, ?, and system.file.
+insert_global_shims <- function(force = FALSE, pos = 2L) {
   if ("devtools_shims" %in% search()) {
     if (!force) {
       # If shims already present, just return
@@ -25,7 +24,7 @@ insert_global_shims <- function(force = FALSE) {
   e$`?` <- shim_question
   e$system.file <- shim_system.file
 
-  base::attach(e, name = "devtools_shims", warn.conflicts = FALSE)
+  base::attach(e, pos = pos, name = "devtools_shims", warn.conflicts = FALSE)
 }
 
 #' Replacement version of system.file

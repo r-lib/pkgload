@@ -15,6 +15,34 @@ last_n <- function(x, n = 1) {
 
 # Tests -----------------------------------------
 
+test_that("global shims stay below the package on first load and reload", {
+  shim_pos <- match("devtools_shims", search())
+  if (!is.na(shim_pos)) {
+    old_shims <- as.environment("devtools_shims")
+    detach("devtools_shims")
+  }
+  withr::defer({
+    if ("devtools_shims" %in% search()) {
+      detach("devtools_shims")
+    }
+    if (!is.na(shim_pos)) {
+      attach(
+        old_shims,
+        pos = shim_pos,
+        name = "devtools_shims",
+        warn.conflicts = FALSE
+      )
+    }
+  })
+
+  load_all("testShim")
+  withr::defer(unload("testShim"))
+  expect_identical(search()[2:3], c("package:testShim", "devtools_shims"))
+
+  load_all("testShim")
+  expect_identical(search()[2:3], c("package:testShim", "devtools_shims"))
+})
+
 test_that("system.file returns correct values when used with load_all", {
   load_all("testShim")
   shim_ns <- ns_env("testShim")

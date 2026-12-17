@@ -273,8 +273,13 @@ load_all <- function(
     populate_pkg_env(package, path, export_all, export_imports, helpers)
   }
 
-  # Replace help and ? in utils package environment
-  insert_global_shims()
+  # Give the attached package precedence over the shims, including on first load.
+  shim_pos <- if (attach) {
+    match(pkg_env_name(package), search(), nomatch = 1L) + 1L
+  } else {
+    2L
+  }
+  insert_global_shims(pos = shim_pos)
 
   if (isTRUE(warn_conflicts)) {
     warn_if_conflicts(
