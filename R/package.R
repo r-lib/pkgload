@@ -39,10 +39,10 @@ NULL
 #' @describeIn packages Return the normalized package path.
 #' @export
 pkg_path <- function(path = ".") {
+  # Resolve the lazy import before handling errors from the root search.
+  find_root <- rprojroot_find_package_root_file
   path <- tryCatch(
-    {
-      rprojroot_find_package_root_file(path = path)
-    },
+    find_root(path = path),
     error = function(e) {
       msg <- c(
         "Could not find a root 'DESCRIPTION' file that starts with '^Package' in {.path {normalizePath(path)}}.",
