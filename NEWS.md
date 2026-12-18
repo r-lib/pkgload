@@ -2,6 +2,8 @@
 
 * `load_code()` can be called directly again (#335).
 
+* `pkg_path()` and `load_all()` now report the original error when rprojroot fails to load (@M-Colley, #279).
+
 # pkgload 1.5.3
 
 * When reloading a package, `load_all()` now runs the unload hooks of the
