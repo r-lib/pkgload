@@ -22,17 +22,17 @@ sort_s4classes <- function(classes, package) {
 
   sorted_classes <- vector(mode = 'character', length = 0)
 
-  ## Return the parent class, if any within domestic classes
-  extends_first <- function(x, classes) {
+  ## Return parent classes within domestic classes
+  extends_parents <- function(x, classes) {
     ext <- methods::extends(methods::getClass(x, where = nsenv))
-    parent <- ext[2]
-    classes %in% parent
+    parents <- setdiff(ext[-1], x)
+    classes %in% parents
   }
 
   ## Matrix of classes in columns, extending classes in rows
   extended_classes <- vapply(
     classes,
-    extends_first,
+    extends_parents,
     rep(TRUE, length(classes)),
     classes
   )

@@ -87,3 +87,51 @@ test_that("loading and reloading s4 classes", {
   expect_null(getClassDef("B"))
   expect_null(getClassDef("AB"))
 })
+
+test_that("reloading a package with setOldClass() and a class union works (#310)", {
+  pkg <- withr::local_tempdir()
+  dir.create(file.path(pkg, "R"))
+  writeLines(
+    c(
+      "Package: testS4oldClass",
+      "Version: 0.1",
+      "Title: Test package for setOldClass",
+      "Description: Test package for setOldClass.",
+      "Imports: methods, stats4"
+    ),
+    file.path(pkg, "DESCRIPTION")
+  )
+  writeLines(
+    c(
+      "import(methods)",
+      "importClassesFrom(stats4, mle)",
+      "exportClasses(Surv, SurvOrMle)"
+    ),
+    file.path(pkg, "NAMESPACE")
+  )
+  writeLines(
+    c(
+      'setOldClass("Surv")',
+      'setClassUnion("SurvOrMle", c("Surv", "mle"))'
+    ),
+    file.path(pkg, "R", "classes.R")
+  )
+
+  stats4_loaded <- is_loaded("stats4")
+  withr::defer({
+    if (is_loaded("testS4oldClass")) {
+      unload("testS4oldClass")
+    }
+    if (!stats4_loaded && is_loaded("stats4")) {
+      unloadNamespace("stats4")
+    }
+  })
+
+  expect_no_warning(expect_no_error(load_all(pkg)))
+  expect_no_warning(expect_no_error(load_all(pkg)))
+  expect_no_warning(expect_no_error(load_all(pkg)))
+
+  unload("testS4oldClass")
+  expect_null(getClassDef("Surv"))
+  expect_null(getClassDef("SurvOrMle"))
+})

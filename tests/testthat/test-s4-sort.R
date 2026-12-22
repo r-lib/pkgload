@@ -32,5 +32,50 @@ test_that("sorting extreme cases", {
   expect_identical(classes, sort_s4classes(classes, 'testS4sort'))
 })
 
+test_that("topological sorting checks all superclasses, including unions (#310)", {
+  pkg <- withr::local_tempdir()
+  dir.create(file.path(pkg, "R"))
+  writeLines(
+    c(
+      "Package: testS4sortUnion",
+      "Version: 0.1",
+      "Title: Test package for sorting S4 unions",
+      "Description: Test package for sorting S4 unions.",
+      "Imports: methods, stats4"
+    ),
+    file.path(pkg, "DESCRIPTION")
+  )
+  writeLines(
+    c(
+      "import(methods)",
+      "importClassesFrom(stats4, mle)",
+      "exportClasses(X, XOrMle)"
+    ),
+    file.path(pkg, "NAMESPACE")
+  )
+  writeLines(
+    c(
+      'setOldClass("X")',
+      'setClassUnion("XOrMle", c("X", "mle"))'
+    ),
+    file.path(pkg, "R", "classes.R")
+  )
+
+  stats4_loaded <- is_loaded("stats4")
+  withr::defer({
+    if (is_loaded("testS4sortUnion")) {
+      unload("testS4sortUnion")
+    }
+    if (!stats4_loaded && is_loaded("stats4")) {
+      unloadNamespace("stats4")
+    }
+  })
+
+  load_all(pkg)
+  sorted <- sort_s4classes(c("X", "XOrMle"), "testS4sortUnion")
+
+  expect_identical(sorted, c("XOrMle", "X"))
+})
+
 # cleanup
 unload('testS4sort')

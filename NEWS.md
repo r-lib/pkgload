@@ -1,5 +1,7 @@
 # pkgload (development version)
 
+* `load_all()` and `unload()` now sort S4 classes across all superclasses before removal, preventing stale cached class definitions when reloading packages that use `setOldClass()` with class unions (#310).
+
 * `load_code()` can be called directly again (#335).
 
 # pkgload 1.5.3
